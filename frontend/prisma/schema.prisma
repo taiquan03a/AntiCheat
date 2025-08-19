@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int                @id @default(autoincrement())
+  username          String             @unique
+  password          String
+  anomalyDetections AnomalyDetection[]
+  eventLogs         EventLog[]
+  examSubmissions   ExamSubmission[]
+  keystrokes        Keystroke[]
+  mouseMovements    MouseMovement[]
+  tabSwitches       TabSwitch[]
+}
+
+model EventLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  timestamp  DateTime @default(now())
+  eventType  String
+  details    String?
+  riskScore  Float?
+  isCheating Boolean?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MouseMovement {
+  id           Int      @id @default(autoincrement())
+  userId       Int
+  timestamp    DateTime @default(now())
+  xPos         Int
+  yPos         Int
+  movementType String?
+  riskScore    Float?
+  isCheating   Boolean?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TabSwitch {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  timestamp  DateTime @default(now())
+  tabUrl     String
+  riskScore  Float?
+  isCheating Boolean?
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AnomalyDetection {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  timestamp  DateTime @default(now())
+  featureSet Json
+  riskScore  Float
+  isCheating Boolean
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Keystroke {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  timestamp     DateTime @default(now())
+  keyPressed    String
+  typingSpeed   Float?
+  typingPattern String?
+  riskScore     Float?
+  isCheating    Boolean?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ExamSubmission {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  score       Float
+  timeSpent   Int
+  answers     Json
+  submittedAt DateTime @default(now())
+  riskScore   Float?
+  isCheating  Boolean?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
